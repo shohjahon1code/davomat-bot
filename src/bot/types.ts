@@ -9,7 +9,8 @@ export type Step =
   | 'add_payment_amount'
   | 'set_fee'
   | 'set_total_pages'
-  | 'lesson_pages';
+  | 'lesson_pages'
+  | 'add_rule_text';
 
 export interface LessonPagesState {
   ids: string[];

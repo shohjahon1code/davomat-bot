@@ -9,6 +9,7 @@ import './handlers/lessonPages';
 import './handlers/reports';
 import './handlers/payments';
 import './handlers/settings';
+import './handlers/fiqh';
 import './handlers/textRouter';
 
 export { bot };

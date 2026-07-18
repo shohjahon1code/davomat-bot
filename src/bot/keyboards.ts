@@ -13,6 +13,7 @@ export function mainMenuKeyboard(multipleGroups: boolean): InlineKeyboard {
     .text('💰 Qarzlar', 'rep:debts')
     .text("💵 To'lov", 'pay:start')
     .row()
+    .text('📿 Fiqhiy qoida', 'fiqh:menu')
     .text('⚙️ Sozlamalar', 'set:menu');
   if (multipleGroups) {
     kb.row().text('🔁 Guruhni almashtirish', 'grp:list');
@@ -106,6 +107,46 @@ export function attendanceKeyboard(
   });
   kb.text('💾 Saqlash', 'att:save').text('✖️ Bekor', 'main');
   return kb;
+}
+
+/** Kunlik qoida bosh menyusi */
+export function fiqhMenuKeyboard(): InlineKeyboard {
+  return new InlineKeyboard()
+    .text('📤 Qoida yuborish', 'fiqh:add')
+    .row()
+    .text('📋 Tarix', 'fiqh:list')
+    .row()
+    .text('⬅️ Orqaga', 'main');
+}
+
+/** Qoidalar tarixi (har biri alohida) */
+export function fiqhListKeyboard(
+  rules: { _id: unknown; number?: number; text: string }[],
+): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  rules.forEach((r) => {
+    const preview = r.text.length > 32 ? `${r.text.slice(0, 32)}…` : r.text;
+    kb.text(`#${r.number ?? 0} ${preview}`, `fiqh:v:${r._id}`).row();
+  });
+  kb.text('📤 Yangi yuborish', 'fiqh:add').row();
+  kb.text('⬅️ Orqaga', 'fiqh:menu');
+  return kb;
+}
+
+/** Qoida tafsiloti */
+export function fiqhDetailKeyboard(id: string): InlineKeyboard {
+  return new InlineKeyboard()
+    .text('🔁 Guruhga qayta yuborish', `fiqh:resend:${id}`)
+    .row()
+    .text("🗑 O'chirish", `fiqh:del:${id}`)
+    .row()
+    .text('⬅️ Orqaga', 'fiqh:list');
+}
+
+export function confirmRuleDeleteKeyboard(id: string): InlineKeyboard {
+  return new InlineKeyboard()
+    .text('✅ Ha, o‘chirish', `fiqh:delok:${id}`)
+    .text('❌ Yo‘q', `fiqh:v:${id}`);
 }
 
 /** A'zoni tanlash (to'lov uchun) */

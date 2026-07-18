@@ -19,6 +19,8 @@ import {
 import { Payment } from '../../db/models/Payment';
 import { escapeHtml, formatSum } from '../../utils/format';
 import { handleLessonPageText } from './lessonPages';
+import { addRule, formatRuleMessage } from '../../services/fiqhService';
+import { fiqhMenuKeyboard } from '../keyboards';
 
 function parsePositiveInt(text: string): number | null {
   const n = Number(text.replace(/[\s.]/g, '').trim());
@@ -171,6 +173,34 @@ bot.on('message:text', async (ctx) => {
       await ctx.reply(`✅ Umumiy bet soni: ${pages}`, {
         reply_markup: mainMenuKeyboard(false),
       });
+      return;
+    }
+
+    case 'add_rule_text': {
+      if (text.length < 3) {
+        await ctx.reply('Qoida matni juda qisqa. Qaytadan yuboring:');
+        return;
+      }
+      const rule = await addRule(group.chatId, text, ctx.from?.id);
+      clearFlow(ctx);
+      try {
+        await ctx.api.sendMessage(
+          group.chatId,
+          formatRuleMessage(rule.text, rule.number ?? 0),
+          { parse_mode: 'HTML' },
+        );
+        await ctx.reply(
+          `✅ Qoida #${rule.number} guruhga yuborildi.\n\nYana yuborish uchun matn yozing yoki menyuga qayting.`,
+          { parse_mode: 'HTML', reply_markup: fiqhMenuKeyboard() },
+        );
+        // Ketma-ket yuborish qulay bo'lishi uchun step qayta yoqiladi
+        ctx.session.step = 'add_rule_text';
+      } catch {
+        await ctx.reply(
+          "⚠️ Guruhga yuborib bo'lmadi. Bot guruhda va xabar yuborish huquqiga ega ekanini tekshiring.",
+          { reply_markup: fiqhMenuKeyboard() },
+        );
+      }
       return;
     }
 
